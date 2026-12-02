@@ -1,0 +1,91 @@
+<div class="cp-layout">
+  <aside class="cp-sidebar">
+    <div class="cp-search-box">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input
+        type="text"
+        class="cp-search-input"
+        placeholder="Поиск ({{totalCount}})..."
+        value="{{searchQuery}}"
+      />
+    </div>
+
+    <div class="cp-list">
+      {{#if items.length}}
+        {{#each items}}
+          <button
+            type="button"
+            class="cp-list-item {{#if this.isSelected}}is-selected{{/if}}"
+            data-action="selectItem"
+            data-uuid="{{this.uuid}}"
+            data-name="{{this.name}}"
+          >
+            <img class="cp-list-thumb" src="{{this.img}}" alt="{{this.name}}" />
+            <div class="cp-list-text">
+              <span class="cp-list-name">{{this.name}}</span>
+              <span class="cp-list-source">{{this.source}}</span>
+            </div>
+          </button>
+        {{/each}}
+      {{else}}
+        <div class="cp-empty-list">
+          <p>Ничего не найдено.</p>
+          <p class="cp-hint">Убедись, что в мире подключены компендиумы Starfinder (или верни паки PF2e для теста).</p>
+        </div>
+      {{/if}}
+    </div>
+  </aside>
+
+  <main class="cp-detail">
+    {{#if selected}}
+      <div class="cp-detail-scroll">
+        <header class="cp-hero">
+          <div class="cp-art-frame">
+            <img class="cp-art-img" src="{{selected.img}}" alt="{{selected.name}}" />
+          </div>
+          <div class="cp-hero-info">
+            <h2 class="cp-hero-title">{{selected.name}}</h2>
+            {{#if selected.stats.length}}
+              <div class="cp-stats-row">
+                {{#each selected.stats}}
+                  <div class="cp-stat-pill">
+                    <span class="cp-stat-label">{{this.label}}</span>
+                    <strong class="cp-stat-val">{{this.value}}</strong>
+                  </div>
+                {{/each}}
+              </div>
+            {{/if}}
+          </div>
+        </header>
+
+        <section class="cp-description">
+          {{{selected.description}}}
+        </section>
+      </div>
+
+      <footer class="cp-footer">
+        <div class="cp-target-actor">
+          {{#if hasActor}}
+            <i class="fa-solid fa-user-check"></i> Персонаж: <strong>{{actorName}}</strong>
+          {{else}}
+            <i class="fa-solid fa-triangle-exclamation"></i> Лист персонажа не выбран
+          {{/if}}
+        </div>
+
+        <button
+          type="button"
+          class="it-btn cp-apply-btn"
+          data-action="applyItem"
+          {{#unless hasActor}}disabled{{/unless}}
+        >
+          <i class="fa-solid fa-check"></i> {{applyLabel}}
+        </button>
+      </footer>
+    {{else}}
+      <div class="cp-empty-detail">
+        <i class="fa-solid fa-hand-pointer"></i>
+        <p>Выбери вариант из списка слева, чтобы увидеть арт и описание.</p>
+      </div>
+    {{/if}}
+  </main>
+</div>

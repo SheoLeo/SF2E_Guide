@@ -1,0 +1,104 @@
+import { openCharGenPicker } from "./chargen-picker.js";
+
+<div class="cg-layout">
+  <aside class="cg-sidebar">
+    <div class="cg-sidebar-header">
+      <span class="cg-system-tag">{{systemLabel}}</span>
+      <div class="cg-progress-meta">
+        <span>Прогресс</span>
+        <strong>{{completedCount}} / {{totalSteps}}</strong>
+      </div>
+      <div class="cg-progress-track">
+        <div class="cg-progress-fill" style="width: {{progressPercent}}%;"></div>
+      </div>
+    </div>
+
+    <nav class="cg-step-list">
+      {{#each steps}}
+        <button
+          type="button"
+          class="cg-step-item {{#if this.isActive}}is-active{{/if}} {{#if this.isCompleted}}is-done{{/if}}"
+          data-action="selectStep"
+          data-step="{{this.number}}"
+        >
+          <span class="cg-step-num">
+            {{#if this.isCompleted}}
+              <i class="fa-solid fa-check"></i>
+            {{else}}
+              {{this.number}}
+            {{/if}}
+          </span>
+          <span class="cg-step-name">{{this.shortTitle}}</span>
+        </button>
+      {{/each}}
+    </nav>
+  </aside>
+
+  <main class="cg-main">
+    <div class="cg-body">
+      <div class="cg-step-eyebrow">Этап {{activeStep.number}} из {{totalSteps}}</div>
+      <h2 class="cg-step-title">{{activeStep.title}}</h2>
+      <p class="cg-step-summary">{{activeStep.summary}}</p>
+{{#if activeStep.pickerButtons.length}}
+        <div class="cg-picker-bar">
+          {{#each activeStep.pickerButtons}}
+            <button
+              type="button"
+              class="it-btn cg-picker-btn"
+              data-action="openPicker"
+              data-category="{{this.category}}"
+            >
+              <i class="{{this.icon}}"></i> {{this.label}}
+            </button>
+          {{/each}}
+        </div>
+      {{/if}}
+
+      <div class="cg-rules-box">
+        <h3>Что нужно сделать по правилам</h3>
+        <ul>
+          {{#each activeStep.rules}}
+            <li>{{this}}</li>
+          {{/each}}
+        </ul>
+      </div>
+
+      <div class="cg-tip-box">
+        <i class="fa-solid fa-circle-info"></i>
+        <div>
+          <strong>Как сделать в Foundry:</strong>
+          <p>{{activeStep.foundryTip}}</p>
+        </div>
+      </div>
+    </div>
+
+    <footer class="cg-footer">
+      <div class="cg-footer-left">
+        <button
+          type="button"
+          class="it-btn {{#if activeStep.isCompleted}}cg-btn-done{{/if}}"
+          data-action="toggleComplete"
+        >
+          {{#if activeStep.isCompleted}}
+            <i class="fa-solid fa-square-check"></i> Этап выполнен
+          {{else}}
+            <i class="fa-regular fa-square"></i> Отметить выполненным
+          {{/if}}
+        </button>
+
+        <button type="button" class="it-btn cg-btn-secondary" data-action="openMySheet">
+          <i class="fa-solid fa-id-card"></i> Мой лист
+        </button>
+      </div>
+
+      <div class="cg-footer-nav">
+        <button type="button" class="it-btn cg-btn-secondary" data-action="prevStep" {{#unless canPrev}}disabled{{/unless}}>
+          <i class="fa-solid fa-chevron-left"></i> Назад
+        </button>
+        <button type="button" class="it-btn" data-action="nextStep" {{#unless canNext}}disabled{{/unless}}>
+          Далее <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+    </footer>
+  </main>
+</div>

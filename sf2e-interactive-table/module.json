@@ -1,0 +1,16 @@
+{
+  "id": "sf2e-interactive-table",
+  "title": "SF2e / PF2e Interactive Table",
+  "description": "Интерактивный игровой стол-хаб для Pathfinder 2e и Starfinder 2e.",
+  "version": "0.1.0",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14"
+  },
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/table.css"
+  ]
+}
