@@ -1,9 +1,27 @@
-import { openCharGenPicker } from "./chargen-picker.js";
-
 <div class="cg-layout">
   <aside class="cg-sidebar">
     <div class="cg-sidebar-header">
       <span class="cg-system-tag">{{systemLabel}}</span>
+
+      {{#if hasActor}}
+        <div class="cg-actor-box">
+          <span class="cg-actor-label">Проверяемый лист:</span>
+          {{#if showActorPicker}}
+            <select class="cg-actor-select" aria-label="Выбрать персонажа для проверки">
+              {{#each actorOptions}}
+                <option value="{{this.id}}" {{#if this.isSelected}}selected{{/if}}>{{this.name}}</option>
+              {{/each}}
+            </select>
+          {{else}}
+            <strong class="cg-actor-name">{{selectedActorName}}</strong>
+          {{/if}}
+        </div>
+      {{else}}
+        <div class="cg-actor-missing">
+          <i class="fa-solid fa-triangle-exclamation"></i> Лист не привязан
+        </div>
+      {{/if}}
+
       <div class="cg-progress-meta">
         <span>Прогресс</span>
         <strong>{{completedCount}} / {{totalSteps}}</strong>
@@ -39,7 +57,8 @@ import { openCharGenPicker } from "./chargen-picker.js";
       <div class="cg-step-eyebrow">Этап {{activeStep.number}} из {{totalSteps}}</div>
       <h2 class="cg-step-title">{{activeStep.title}}</h2>
       <p class="cg-step-summary">{{activeStep.summary}}</p>
-{{#if activeStep.pickerButtons.length}}
+
+      {{#if activeStep.pickerButtons.length}}
         <div class="cg-picker-bar">
           {{#each activeStep.pickerButtons}}
             <button
@@ -51,6 +70,31 @@ import { openCharGenPicker } from "./chargen-picker.js";
               <i class="{{this.icon}}"></i> {{this.label}}
             </button>
           {{/each}}
+        </div>
+      {{/if}}
+
+      {{#if activeStep.hasAutoChecks}}
+        <div class="cg-checks-box {{#if activeStep.isAutoCompleted}}is-all-passed{{/if}}">
+          <div class="cg-checks-header">
+            <h3><i class="fa-solid fa-radar"></i> Автопроверка листа</h3>
+            {{#if activeStep.isAutoCompleted}}
+              <span class="cg-check-badge is-ok">Выполнено</span>
+            {{else}}
+              <span class="cg-check-badge is-pending">В процессе</span>
+            {{/if}}
+          </div>
+          <ul class="cg-checks-list">
+            {{#each activeStep.checks}}
+              <li class="cg-check-item {{#if this.passed}}is-passed{{/if}}">
+                {{#if this.passed}}
+                  <i class="fa-solid fa-circle-check"></i>
+                {{else}}
+                  <i class="fa-regular fa-circle"></i>
+                {{/if}}
+                <span>{{this.label}}</span>
+              </li>
+            {{/each}}
+          </ul>
         </div>
       {{/if}}
 
@@ -74,20 +118,26 @@ import { openCharGenPicker } from "./chargen-picker.js";
 
     <footer class="cg-footer">
       <div class="cg-footer-left">
-        <button
-          type="button"
-          class="it-btn {{#if activeStep.isCompleted}}cg-btn-done{{/if}}"
-          data-action="toggleComplete"
-        >
-          {{#if activeStep.isCompleted}}
-            <i class="fa-solid fa-square-check"></i> Этап выполнен
-          {{else}}
-            <i class="fa-regular fa-square"></i> Отметить выполненным
-          {{/if}}
-        </button>
+        {{#if activeStep.isAutoCompleted}}
+          <span class="cg-auto-status">
+            <i class="fa-solid fa-check-double"></i> Подтверждено листом
+          </span>
+        {{else}}
+          <button
+            type="button"
+            class="it-btn {{#if activeStep.isManualCompleted}}cg-btn-done{{/if}}"
+            data-action="toggleComplete"
+          >
+            {{#if activeStep.isManualCompleted}}
+              <i class="fa-solid fa-square-check"></i> Отмечено вручную
+            {{else}}
+              <i class="fa-regular fa-square"></i> Отметить выполненным
+            {{/if}}
+          </button>
+        {{/if}}
 
         <button type="button" class="it-btn cg-btn-secondary" data-action="openMySheet">
-          <i class="fa-solid fa-id-card"></i> Мой лист
+          <i class="fa-solid fa-id-card"></i> Открыть лист
         </button>
       </div>
 
