@@ -10,20 +10,70 @@
       />
     </div>
 
+    {{#if isGM}}
+      <div class="cp-gm-bar">
+        <span class="cp-gm-label"><i class="fa-solid fa-lock"></i> Блокировка (ГМ):</span>
+        <div class="cp-gm-btns">
+          {{#if hasUncommon}}
+            <button
+              type="button"
+              class="cp-mini-btn {{#if allUncommonBlocked}}is-active{{/if}}"
+              data-action="toggleBlockRarity"
+              data-rarities="uncommon"
+              title="Заблокировать или разблокировать все необычные варианты"
+            >
+              Необычные
+            </button>
+          {{/if}}
+          {{#if hasRare}}
+            <button
+              type="button"
+              class="cp-mini-btn {{#if allRareBlocked}}is-active{{/if}}"
+              data-action="toggleBlockRarity"
+              data-rarities="rare,unique"
+              title="Заблокировать или разблокировать все редкие и уникальные варианты"
+            >
+              Редкие
+            </button>
+          {{/if}}
+          {{#if blockedInCategoryCount}}
+            <button
+              type="button"
+              class="cp-mini-btn cp-mini-reset"
+              data-action="unblockCategory"
+              title="Снять все блокировки в этой категории"
+            >
+              Сброс ({{blockedInCategoryCount}})
+            </button>
+          {{/if}}
+        </div>
+      </div>
+    {{/if}}
+
     <div class="cp-list">
       {{#if items.length}}
         {{#each items}}
           <button
             type="button"
-            class="cp-list-item {{#if this.isSelected}}is-selected{{/if}}"
+            class="cp-list-item {{#if this.isSelected}}is-selected{{/if}} {{#if this.isBlocked}}is-blocked{{/if}}"
             data-action="selectItem"
             data-uuid="{{this.uuid}}"
             data-name="{{this.name}}"
           >
             <img class="cp-list-thumb" src="{{this.img}}" alt="{{this.name}}" />
             <div class="cp-list-text">
-              <span class="cp-list-name">{{this.name}}</span>
-              <span class="cp-list-source">{{this.source}}</span>
+              <div class="cp-list-top">
+                <span class="cp-list-name">{{this.name}}</span>
+                {{#if this.isBlocked}}
+                  <i class="fa-solid fa-lock cp-lock-icon" title="Заблокировано Мастером"></i>
+                {{/if}}
+              </div>
+              <div class="cp-list-meta">
+                <span class="cp-list-source">{{this.source}}</span>
+                {{#if this.showRarity}}
+                  <span class="cp-rarity-dot is-{{this.rarity}}">{{this.rarityLabel}}</span>
+                {{/if}}
+              </div>
             </div>
           </button>
         {{/each}}
@@ -39,12 +89,23 @@
   <main class="cp-detail">
     {{#if selected}}
       <div class="cp-detail-scroll">
-        <header class="cp-hero">
+        <header class="cp-hero {{#if selected.isBlocked}}is-blocked{{/if}}">
           <div class="cp-art-frame">
             <img class="cp-art-img" src="{{selected.img}}" alt="{{selected.name}}" />
           </div>
           <div class="cp-hero-info">
-            <h2 class="cp-hero-title">{{selected.name}}</h2>
+            <div class="cp-hero-title-row">
+              <h2 class="cp-hero-title">{{selected.name}}</h2>
+              {{#if selected.showRarity}}
+                <span class="cp-rarity-badge is-{{selected.rarity}}">{{selected.rarityLabel}}</span>
+              {{/if}}
+              {{#if selected.isBlocked}}
+                <span class="cp-blocked-badge">
+                  <i class="fa-solid fa-lock"></i> Заблокировано
+                </span>
+              {{/if}}
+            </div>
+
             {{#if selected.stats.length}}
               <div class="cp-stats-row">
                 {{#each selected.stats}}
@@ -72,14 +133,34 @@
           {{/if}}
         </div>
 
-        <button
-          type="button"
-          class="it-btn cp-apply-btn"
-          data-action="applyItem"
-          {{#unless hasActor}}disabled{{/unless}}
-        >
-          <i class="fa-solid fa-check"></i> {{applyLabel}}
-        </button>
+        <div class="cp-footer-actions">
+          {{#if isGM}}
+            <button
+              type="button"
+              class="it-btn {{#if selected.isBlocked}}cp-unblock-btn{{else}}cp-block-btn{{/if}}"
+              data-action="toggleBlockItem"
+            >
+              {{#if selected.isBlocked}}
+                <i class="fa-solid fa-lock-open"></i> Разблокировать
+              {{else}}
+                <i class="fa-solid fa-lock"></i> Заблокировать для игроков
+              {{/if}}
+            </button>
+          {{/if}}
+
+          <button
+            type="button"
+            class="it-btn cp-apply-btn {{#if selected.isLockedForPlayer}}is-locked{{/if}}"
+            data-action="applyItem"
+            {{#unless selected.canApply}}disabled{{/unless}}
+          >
+            {{#if selected.isLockedForPlayer}}
+              <i class="fa-solid fa-lock"></i> Заблокировано Мастером
+            {{else}}
+              <i class="fa-solid fa-check"></i> {{applyLabel}}
+            {{/if}}
+          </button>
+        </div>
       </footer>
     {{else}}
       <div class="cp-empty-detail">

@@ -1,5 +1,6 @@
 import { openCharGenGuide, refreshCharGenGuide } from "./chargen-guide.js";
 import { isPf2eHidden, registerCleanupSettings, togglePf2eCleanup } from "./pf2e-cleanup.js";
+import { registerPickerSettings } from "./chargen-picker.js";
 
 const MODULE_ID = "sf2e-interactive-table";
 const APP_ID = "sf2e-interactive-table-app";
@@ -95,6 +96,7 @@ class InteractiveTableApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
 Hooks.once("init", () => {
   registerCleanupSettings();
+  registerPickerSettings();
 });
 
 Hooks.once("ready", () => {
