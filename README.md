@@ -2,8 +2,6 @@
 
 Интерактивный игровой стол-хаб и пошаговый мастер создания персонажа для **Foundry VTT** (v13–v14), созданный для ведения кампаний по **Starfinder 2e** (как на системе `sf2e`, так и на базе `pf2e` с модулем *Starfinder 2e Anachronism*).
 
-Модуль написан на современном API Foundry (`ApplicationV2`, `HandlebarsApplicationMixin`, чистые ES-модули).
-
 ---
 
 ## Возможности
